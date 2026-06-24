@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meal Check</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+CiAgPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMGYwZjBmIi8+CiAgPGNpcmNsZSBjeD0iMTYiIGN5PSIxNiIgcj0iMTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M4YTk2ZSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz4KICA8bGluZSB4MT0iMTYiIHkxPSI2IiB4Mj0iMTYiIHkyPSIyNiIgc3Ryb2tlPSIjYzhhOTZlIiBzdHJva2Utd2lkdGg9IjAuOCIvPgo8L3N2Zz4=">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --border: #2a2a2a;
+    --text: #f0f0f0;
+    --muted: #666;
+    --accent-train: #c8f55a;
+    --accent-rest: #5ab4f5;
+    --check: #2a2a2a;
+    --check-done: #c8f55a;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+
+  /* ── SCREEN: DAY SELECTOR ── */
+  #screen-select {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 90vh;
+    gap: 32px;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .logo {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .select-title {
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .select-sub {
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+    margin-top: -16px;
+  }
+
+  .day-options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .day-btn {
+    width: 100%;
+    padding: 20px 24px;
+    border-radius: var(--radius);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .day-btn:hover { background: #222; }
+
+  .day-btn.training:hover { border-color: var(--accent-train); }
+  .day-btn.rest:hover { border-color: var(--accent-rest); }
+
+  .day-btn .pill {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .day-btn.training .pill { background: rgba(200,245,90,0.12); color: var(--accent-train); }
+  .day-btn.rest .pill { background: rgba(90,180,245,0.12); color: var(--accent-rest); }
+
+  .day-btn .kcal { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+  /* ── SCREEN: CHECKLIST ── */
+  #screen-checklist { display: none; width: 100%; max-width: 440px; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+  }
+
+  .back-btn:hover { color: var(--text); }
+
+  .day-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .day-label.training { color: var(--accent-train); }
+  .day-label.rest { color: var(--accent-rest); }
+
+  .reset-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    padding: 0;
+  }
+
+  .reset-btn:hover { color: #ff6b6b; }
+
+  /* Progress */
+  .progress-wrap {
+    margin-bottom: 28px;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-bg {
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+    background: var(--accent-train);
+  }
+
+  .progress-bar-fill.rest { background: var(--accent-rest); }
+
+  /* Meal sections */
+  .meal-section {
+    margin-bottom: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .meal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .meal-name {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .meal-tag {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Check items */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 13px 18px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .check-item:last-child { border-bottom: none; }
+  .check-item:hover { background: rgba(255,255,255,0.03); }
+  .check-item:active { background: rgba(255,255,255,0.06); }
+
+  .check-item.done .item-label {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    background: var(--check);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+    margin-top: 1px;
+  }
+
+  .check-item.done .checkbox {
+    background: var(--check-done);
+    border-color: var(--check-done);
+  }
+
+  .check-item.done.rest .checkbox {
+    background: var(--accent-rest);
+    border-color: var(--accent-rest);
+  }
+
+  .checkmark {
+    display: none;
+  }
+
+  .check-item.done .checkmark {
+    display: block;
+  }
+
+  .checkmark svg { display: block; }
+
+  .item-label {
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.4;
+    transition: color 0.15s;
+    flex: 1;
+  }
+
+  .item-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Complete state */
+  .complete-banner {
+    display: none;
+    margin-top: 24px;
+    padding: 18px 22px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(200,245,90,0.25);
+    background: rgba(200,245,90,0.06);
+    text-align: center;
+  }
+
+  .complete-banner.rest {
+    border-color: rgba(90,180,245,0.25);
+    background: rgba(90,180,245,0.06);
+  }
+
+  .complete-banner.visible { display: block; }
+
+  .complete-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .complete-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .new-day-btn {
+    margin-top: 14px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .new-day-btn:hover { border-color: var(--muted); }
+
+  /* Calorie footer */
+  .cal-footer {
+    margin-top: 24px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cal-label { font-size: 12px; color: var(--muted); }
+  .cal-value { font-size: 15px; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: Select day type -->
+<div id="screen-select">
+  <div>
+    <img src="IMG_1763.png" alt="Logo" style="height:52px; width:auto; opacity:0.92; filter: invert(1);">
+  </div>
+  <div>
+    <h1 class="select-title">¿Qué tipo de día<br>es hoy?</h1>
+    <p class="select-sub" style="margin-top:10px;">Elige para ver tu plan de comidas</p>
+  </div>
+  <div class="day-options">
+    <button class="day-btn training" onclick="startDay('training')">
+      <div>
+        <div>Día de Entrenamiento</div>
+        <div class="kcal">~2,366 – 2,453 kcal</div>
+      </div>
+      <span class="pill">TRAINING</span>
+    </button>
+    <button class="day-btn rest" onclick="startDay('rest')">
+      <div>
+        <div>Día de Descanso</div>
+        <div class="kcal">~1,971 – 2,049 kcal</div>
+      </div>
+      <span class="pill">REST</span>
+    </button>
+  </div>
+</div>
+
+<!-- SCREEN 2: Checklist -->
+<div id="screen-checklist">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goBack()">← Cambiar día</button>
+    <div class="day-label" id="day-label-text">TRAINING DAY</div>
+    <button class="reset-btn" onclick="resetDay()">↺ Reset</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span id="progress-text">0 de 0 completados</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div id="checklist-body"></div>
+
+  <div class="cal-footer">
+    <span class="cal-label">Calorías estimadas</span>
+    <span class="cal-value" id="cal-display">—</span>
+  </div>
+
+  <div class="complete-banner" id="complete-banner">
+    <div class="complete-title">✓ Plan completo</div>
+    <div class="complete-sub">Todas las comidas del día registradas.</div>
+    <button class="new-day-btn" onclick="goBack()">Nuevo día →</button>
+  </div>
+</div>
+
+<script>
+const PLANS = {
+  training: {
+    label: 'TRAINING DAY',
+    kcal: '~2,366 – 2,453 kcal',
+    meals: [
+      {
+        name: 'Comida 1',
+        tag: 'Almuerzo',
+        items: [
+          { label: 'Arroz', note: '1 taza + un poco más · 180-200g cocinado' },
+          { label: 'Proteína', note: '250g' },
+          { label: 'Verduras', note: 'Libre' },
+        ]
+      },
+      {
+        name: 'Comida 2',
+        tag: 'Cena',
+        items: [
+          { label: 'Huevos', note: '4 unidades' },
+          { label: 'Pan integral', note: '2 tajadas' },
+          { label: 'Fruta', note: '' },
+        ]
+      },
+      {
+        name: 'Comida 3',
+        tag: 'Durante el día',
+        items: [
+          { label: 'Batido: 2 bananos + canela + leche', note: '320ml de leche' },
+          { label: 'Queso', note: '80g · 2 tajadas de pan integral' },
+          { label: 'Proteína en polvo', note: '1 scoop' },
+          { label: 'Colágeno', note: '' },
+        ]
+      }
+    ]
+  },
+  rest: {
+    label: 'REST DAY',
+    kcal: '~1,971 – 2,049 kcal',
+    meals: [
+      {
+        name: 'Comida 1',
+        tag: 'Almuerzo',
+        items: [
+          { label: 'Arroz', note: '1 taza (un poco menos) · 180-200g cocinado' },
+          { label: 'Proteína', note: '250g' },
+          { label: 'Verduras', note: 'Libre' },
+        ]
+      },
+      {
+        name: 'Comida 2',
+        tag: 'Cena',
+        items: [
+          { label: 'Huevos', note: '5 unidades' },
+          { label: 'Pan integral', note: '2 tajadas' },
+        ]
+      },
+      {
+        name: 'Comida 3',
+        tag: 'Durante el día',
+        items: [
+          { label: 'Batido: 1 banano + canela + leche', note: '320ml de leche' },
+          { label: 'Queso', note: '80g · 2 tajadas' },
+          { label: 'Proteína en polvo', note: '1 scoop' },
+          { label: 'Colágeno', note: '' },
+        ]
+      }
+    ]
+  }
+};
+
+let currentDay = null;
+let checked = {};
+
+function startDay(type) {
+  currentDay = type;
+  checked = {};
+  renderChecklist();
+  document.getElementById('screen-select').style.display = 'none';
+  document.getElementById('screen-checklist').style.display = 'block';
+}
+
+function goBack() {
+  document.getElementById('screen-select').style.display = 'flex';
+  document.getElementById('screen-checklist').style.display = 'none';
+  currentDay = null;
+  checked = {};
+}
+
+function resetDay() {
+  checked = {};
+  renderChecklist();
+}
+
+function toggle(id) {
+  checked[id] = !checked[id];
+  const item = document.querySelector(`[data-id="${id}"]`);
+  const cb = item.querySelector('.checkbox');
+  if (checked[id]) {
+    item.classList.add('done');
+    if (currentDay === 'rest') item.classList.add('rest');
+  } else {
+    item.classList.remove('done', 'rest');
+  }
+  updateProgress();
+}
+
+function renderChecklist() {
+  const plan = PLANS[currentDay];
+  const isRest = currentDay === 'rest';
+
+  document.getElementById('day-label-text').textContent = plan.label;
+  document.getElementById('day-label-text').className = 'day-label ' + currentDay;
+  document.getElementById('cal-display').textContent = plan.kcal;
+
+  const fill = document.getElementById('progress-fill');
+  fill.className = 'progress-bar-fill' + (isRest ? ' rest' : '');
+
+  const banner = document.getElementById('complete-banner');
+  banner.className = 'complete-banner' + (isRest ? ' rest' : '');
+
+  const body = document.getElementById('checklist-body');
+  body.innerHTML = '';
+
+  plan.meals.forEach((meal, mi) => {
+    const section = document.createElement('div');
+    section.className = 'meal-section';
+
+    const header = document.createElement('div');
+    header.className = 'meal-header';
+    header.innerHTML = `<span class="meal-name">${meal.name}</span><span class="meal-tag">${meal.tag}</span>`;
+    section.appendChild(header);
+
+    meal.items.forEach((item, ii) => {
+      const id = `${mi}-${ii}`;
+      const row = document.createElement('div');
+      row.className = 'check-item';
+      row.dataset.id = id;
+      row.onclick = () => toggle(id);
+      row.innerHTML = `
+        <div class="checkbox">
+          <div class="checkmark">
+            <svg width="12" height="9" viewBox="0 0 12 9" fill="none">
+              <path d="M1 4L4.5 7.5L11 1" stroke="#0f0f0f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="item-label">${item.label}</div>
+          ${item.note ? `<div class="item-note">${item.note}</div>` : ''}
+        </div>`;
+      section.appendChild(row);
+    });
+
+    body.appendChild(section);
+  });
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const plan = PLANS[currentDay];
+  const total = plan.meals.reduce((s, m) => s + m.items.length, 0);
+  const done = Object.values(checked).filter(Boolean).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById('progress-text').textContent = `${done} de ${total} completados`;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  const banner = document.getElementById('complete-banner');
+  if (done === total && total > 0) {
+    banner.classList.add('visible');
+  } else {
+    banner.classList.remove('visible');
+  }
+}
+</script>
+</body>
+</html>
